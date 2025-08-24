@@ -104,9 +104,13 @@ defmodule ExpenseTrackerWeb.ExpenseLive.ExpenseComponents do
     """
   end
 
-  def get_amount(amount) do
+  def get_amount(amount) when is_map(amount) do
     Map.get(amount, "amount", "0")
     # |> String.to_integer()
+  end
+
+  def get_amount(_amount) do
+    "0"
   end
 
   def get_remaining_amount(nil), do: 0

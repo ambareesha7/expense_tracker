@@ -35,7 +35,12 @@ defmodule ExpenseTracker.CategoriesTest do
 
     test "update_category/2 with valid data updates the category" do
       category = category_fixture()
-      update_attrs = %{name: "some updated name", description: "some updated description", monthly_budget: 43}
+
+      update_attrs = %{
+        name: "some updated name",
+        description: "some updated description",
+        monthly_budget: 43
+      }
 
       assert {:ok, %Category{} = category} = Categories.update_category(category, update_attrs)
       assert category.name == "some updated name"
@@ -58,6 +63,76 @@ defmodule ExpenseTracker.CategoriesTest do
     test "change_category/1 returns a category changeset" do
       category = category_fixture()
       assert %Ecto.Changeset{} = Categories.change_category(category)
+    end
+
+    test "list_categories_with_expenses/0 returns all categories with preloaded expenses" do
+      category = category_fixture()
+      expense = ExpenseTracker.ExpensesFixtures.expense_fixture_with_category(category.id)
+
+      categories = Categories.list_categories_with_expenses()
+      category_with_expenses = Enum.find(categories, &(&1.id == category.id))
+
+      assert category_with_expenses
+      assert Enum.any?(category_with_expenses.expenses, &(&1.id == expense.id))
+    end
+
+    test "get_category_with_expenses!/1 returns the category with preloaded expenses" do
+      category = category_fixture()
+      expense = ExpenseTracker.ExpensesFixtures.expense_fixture_with_category(category.id)
+
+      category_with_expenses = Categories.get_category_with_expenses!(category.id)
+
+      assert category_with_expenses.id == category.id
+      assert Enum.any?(category_with_expenses.expenses, &(&1.id == expense.id))
+    end
+
+    test "get_categories_with_total_spent/0 calculates total spent correctly" do
+      category = category_fixture(%{monthly_budget: 500})
+
+      ExpenseTracker.ExpensesFixtures.expense_fixture_with_category(category.id, %{
+        "amount" => %{"amount" => 100, "currency" => "USD"}
+      })
+
+      ExpenseTracker.ExpensesFixtures.expense_fixture_with_category(category.id, %{
+        "amount" => %{"amount" => 150, "currency" => "USD"}
+      })
+
+      categories = Categories.get_categories_with_total_spent()
+      category_with_total = Enum.find(categories, &(&1.id == category.id))
+
+      assert category_with_total
+      assert category_with_total.total_spent == 250.0
+    end
+
+    test "get_categories_with_total_spent/0 handles categories with no expenses" do
+      category = category_fixture()
+
+      categories = Categories.get_categories_with_total_spent()
+      category_with_total = Enum.find(categories, &(&1.id == category.id))
+
+      assert category_with_total
+      assert category_with_total.total_spent == 0.0
+    end
+
+    test "get_categories_with_total_spent/0 handles invalid amount formats gracefully" do
+      category = category_fixture()
+      # Create expense with invalid amount format
+      {:ok, _expense} =
+        ExpenseTracker.Expenses.create_expense(
+          %{"id" => category.id},
+          %{
+            "description" => "test expense",
+            "date" => ~N[2025-08-23 01:15:00],
+            "amount" => %{"invalid" => "format"},
+            "notes" => "test notes"
+          }
+        )
+
+      categories = Categories.get_categories_with_total_spent()
+      category_with_total = Enum.find(categories, &(&1.id == category.id))
+
+      assert category_with_total
+      assert category_with_total.total_spent == 0.0
     end
   end
 end
