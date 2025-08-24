@@ -5,7 +5,7 @@ defmodule ExpenseTracker.Categories do
 
   import Ecto.Query, warn: false
   alias ExpenseTracker.Repo
-
+  require Logger
   alias ExpenseTracker.Categories.Category
 
   @doc """
@@ -19,6 +19,11 @@ defmodule ExpenseTracker.Categories do
   """
   def list_categories do
     Repo.all(Category)
+  end
+
+  def list_categories_with_expenses do
+    Repo.all(Category)
+    |> Repo.preload(:expenses)
   end
 
   @doc """
@@ -36,6 +41,33 @@ defmodule ExpenseTracker.Categories do
 
   """
   def get_category!(id), do: Repo.get!(Category, id)
+
+  def get_category_with_expenses!(id) do
+    Repo.get!(Category, id)
+    |> Repo.preload(:expenses)
+  end
+
+  def get_categories_with_total_spent do
+    list_categories_with_expenses()
+    |> Enum.map(fn category ->
+      total_spent =
+        category.expenses
+        |> Enum.reduce(Decimal.new(0), fn expense, acc ->
+          case expense.amount do
+            %{"amount" => amount} when is_number(amount) ->
+              Decimal.add(acc, Decimal.new(amount))
+
+            %{"amount" => amount} when is_binary(amount) ->
+              Decimal.add(acc, Decimal.new(amount))
+
+            _ ->
+              acc
+          end
+        end)
+
+      Map.put(category, :total_spent, Decimal.to_float(total_spent))
+    end)
+  end
 
   @doc """
   Creates a category.

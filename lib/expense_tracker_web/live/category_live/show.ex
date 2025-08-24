@@ -8,7 +8,10 @@ defmodule ExpenseTrackerWeb.CategoryLive.Show do
     ~H"""
     <Layouts.app flash={@flash}>
       <.header>
-        Category {@category.id}
+        Category
+        <div class="badge badge-dash badge-primary text-xl font-semibold">
+          {@category.id}
+        </div>
         <:subtitle>This is a category record from your database.</:subtitle>
         <:actions>
           <.button navigate={~p"/categories"}>

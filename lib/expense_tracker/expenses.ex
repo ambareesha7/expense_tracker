@@ -5,7 +5,7 @@ defmodule ExpenseTracker.Expenses do
 
   import Ecto.Query, warn: false
   alias ExpenseTracker.Repo
-
+  require Logger
   alias ExpenseTracker.Expenses.Expense
 
   @doc """
@@ -19,6 +19,22 @@ defmodule ExpenseTracker.Expenses do
   """
   def list_expenses do
     Repo.all(Expense)
+  end
+
+  @doc """
+  Returns the list of recent expenses in ascending order, limited to 10.
+
+  ## Examples
+
+      iex> list_recent_expenses()
+      [%Expense{}, ...]
+
+  """
+  def list_recent_expenses do
+    Expense
+    |> order_by(asc: :inserted_at)
+    |> limit(10)
+    |> Repo.all()
   end
 
   @doc """
@@ -49,7 +65,9 @@ defmodule ExpenseTracker.Expenses do
       {:error, %Ecto.Changeset{}}
 
   """
-  def create_expense(attrs) do
+  def create_expense(%{"id" => category_id} = _category, attrs) do
+    attrs = Map.put(attrs, "category_id", category_id)
+
     %Expense{}
     |> Expense.changeset(attrs)
     |> Repo.insert()

@@ -1,6 +1,6 @@
 defmodule ExpenseTrackerWeb.CategoryLive.Form do
   use ExpenseTrackerWeb, :live_view
-
+  require Logger
   alias ExpenseTracker.Categories
   alias ExpenseTracker.Categories.Category
 
