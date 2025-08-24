@@ -8,6 +8,8 @@ defmodule ExpenseTracker.Categories.Category do
     field :name, :string
     field :description, :string
     field :monthly_budget, :integer
+    field :total_spent, :decimal, virtual: true
+    has_many :expenses, ExpenseTracker.Expenses.Expense
 
     timestamps(type: :utc_datetime)
   end

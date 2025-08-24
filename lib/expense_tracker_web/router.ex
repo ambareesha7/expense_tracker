@@ -23,6 +23,11 @@ defmodule ExpenseTrackerWeb.Router do
     live "/categories/new", CategoryLive.Form, :new
     live "/categories/:id", CategoryLive.Show, :show
     live "/categories/:id/edit", CategoryLive.Form, :edit
+    # Expenses
+    live "/expenses", ExpenseLive.Index, :index
+    live "/expenses/new", ExpenseLive.Form, :new
+    live "/expenses/:id", ExpenseLive.Show, :show
+    live "/expenses/:id/edit", ExpenseLive.Form, :edit
   end
 
   # Other scopes may use custom stacks.
