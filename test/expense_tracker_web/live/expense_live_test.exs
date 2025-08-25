@@ -277,15 +277,15 @@ defmodule ExpenseTrackerWeb.ExpenseLiveTest do
       assert render(show_live) =~ "Expense"
     end
 
-    # test "shows pre-filled amount when editing", %{conn: conn, expense: expense} do
-    #   {:ok, _form_live, html} = live(conn, ~p"/expenses/#{expense}/edit")
+    test "shows pre-filled amount when editing", %{conn: conn, expense: expense} do
+      {:ok, _form_live, html} = live(conn, ~p"/expenses/#{expense}/edit")
 
-    #   # Should show the current amount in the amount form
-    #   expected_amount =
-    #     ExpenseTrackerWeb.ExpenseLive.ExpenseComponents.get_amount(expense.amount)
+      # Should show the current amount in the amount form
+      expected_amount =
+        ExpenseTrackerWeb.ExpenseLive.ExpenseComponents.get_amount(expense.amount)
 
-    #   assert html =~ expected_amount || "100"
-    # end
+      assert html =~ "value=\"#{expected_amount}\""
+    end
   end
 
   describe "Show - Enhanced" do
@@ -314,23 +314,16 @@ defmodule ExpenseTrackerWeb.ExpenseLiveTest do
       assert render(form_live) =~ "Edit Expense"
     end
 
-    # test "has back button that navigates to expenses index", %{conn: conn, expense: expense} do
-    #   {:ok, show_live, _html} = live(conn, ~p"/expenses/#{expense}")
+    test "has back button that navigates to expenses index", %{conn: conn, expense: expense} do
+      {:ok, show_live, _html} = live(conn, ~p"/expenses/#{expense}")
 
-    #   assert {:ok, index_live, _html} =
-    #            show_live
-    #            |> element("button")
-    #            |> render_click()
-    #            |> follow_redirect(conn, ~p"/expenses")
+      assert {:ok, index_live, _html} =
+               show_live
+               |> element("a[href='/expenses']")
+               |> render_click()
+               |> follow_redirect(conn, ~p"/expenses")
 
-    #   assert render(index_live) =~ "List of Expenses"
-    # end
-
-    # test "displays formatted date", %{conn: conn, expense: expense} do
-    #   {:ok, _show_live, html} = live(conn, ~p"/expenses/#{expense}")
-
-    #   # Should display the expense date
-    #   assert html =~ "2025-08-23 01:15:00"
-    # end
+      assert render(index_live) =~ "List of Expenses"
+    end
   end
 end

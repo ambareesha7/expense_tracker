@@ -2,6 +2,7 @@ defmodule ExpenseTrackerWeb.ExpenseLive.Form do
   require Logger
   use ExpenseTrackerWeb, :live_view
 
+  alias ExpenseTracker.Categories
   alias ExpenseTracker.Expenses
   alias ExpenseTracker.Expenses.Expense
   alias ExpenseTrackerWeb.ExpenseLive.ExpenseComponents
@@ -47,7 +48,7 @@ defmodule ExpenseTrackerWeb.ExpenseLive.Form do
     {:ok,
      socket
      |> assign(:return_to, return_to(params["return_to"]))
-     |> assign(:category_list, get_categories())
+     |> assign(:category_list, Categories.get_categories_with_total_spent())
      |> assign(category: nil, total_budget: 0)
      |> assign(
        :amount_check,
@@ -61,19 +62,33 @@ defmodule ExpenseTrackerWeb.ExpenseLive.Form do
   defp return_to("show"), do: "show"
   defp return_to(_), do: "index"
 
-  defp get_categories do
-    ExpenseTracker.Categories.get_categories_with_total_spent()
-  end
-
   defp apply_action(socket, :edit, %{"id" => id}) do
     expense = Expenses.get_expense!(id)
-    Logger.warning(edit_expense: expense)
-    ExpenseComponents.get_amount(expense.amount)
+    # Logger.warning(edit_expense: expense)
+
+    categories = Categories.get_categories_with_total_spent()
+    category = Enum.find(categories, &(&1.id == expense.category_id))
+    # ExpenseComponents.get_amount(expense.amount)
+    new_cate = %{
+      "id" => category.id,
+      "name" => category.name,
+      "total_spent" => category.total_spent,
+      "monthly_budget" => category.monthly_budget
+    }
+
+    # Logger.warning(category: new_cate)
 
     socket
     |> assign(:page_title, "Edit Expense")
     |> assign(:expense, expense)
+    |> assign(:category_list, categories)
+    |> assign(:category, new_cate)
+    |> assign(
+      :amount_check,
+      to_form(%{"amount" => ExpenseComponents.get_amount(expense.amount)}, as: :amount_check)
+    )
     |> assign(:amount, ExpenseComponents.get_amount(expense.amount))
+    |> assign(:selected, category.name)
     |> assign(:form, to_form(Expenses.change_expense(expense)))
   end
 
